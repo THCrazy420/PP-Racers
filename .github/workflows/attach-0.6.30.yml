@@ -1,0 +1,26 @@
+name: Attach Pixel Racers 0.6.30
+on:
+  push:
+    branches: ["stage-0.6.30-500436589"]
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'THCrazy420/PP-Racers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify package and attach to existing draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: Pixel-Racers-Android-0.6.30.apk
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/500436589" |
+            jq -e '.draft and .tag_name == "0.6.30" and .target_commitish == "main" and (.assets | length == 0)'
+          git init --quiet
+          git fetch --quiet --depth=1 --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git show "$GITHUB_SHA:$ASSET" > "$ASSET"
+          echo "d88d0490ab40917bca9f18d715e69a5e5c17ed6f89361c9a6bc436978cea1cb8  $ASSET" | sha256sum --check
+          gh release upload 0.6.30 "$ASSET" --repo "$GITHUB_REPOSITORY"
