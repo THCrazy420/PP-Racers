@@ -18,9 +18,9 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/releases/501858316" |
-            jq -e '.draft and .tag_name == "0.6.39" and .target_commitish == "main" and (.assets | length == 1) and .assets[0].name == "Pixel-Racers-Android-0.6.39.apk" and .assets[0].digest == "sha256:79157ddf999b30269d015852ef933c5682085974210f2964b9644000b975ea87"'
+            jq -e '.draft and .tag_name == "0.6.39" and .target_commitish == "main" and (.assets | length == 1) and .assets[0].name == "Pixel-Racers-Android-0.6.39.apk" and .assets[0].digest == "sha256:98caae0b24d178f9dce4e172721c2e693420b5e7a7593bf0cb11b1e4a1a3215e"'
           git init --quiet
           git fetch --quiet --depth=1 --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git show "$GITHUB_SHA:$ASSET" > "$ASSET"
-          echo "98caae0b24d178f9dce4e172721c2e693420b5e7a7593bf0cb11b1e4a1a3215e  $ASSET" | sha256sum --check
+          echo "e2e11dcc8f2fca80ff857cb624c51946b045f68f6bb01bd88c071ad9c722b9af  $ASSET" | sha256sum --check
           gh release upload 0.6.39 "$ASSET" --clobber --repo "$GITHUB_REPOSITORY"
