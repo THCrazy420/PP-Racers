@@ -1,0 +1,29 @@
+name: Attach Pixel Racers 0.6.47
+on:
+  push:
+    branches: ["stage-0.6.47-506151263"]
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'THCrazy420/PP-Racers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify packages and attach to the World Tour draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/506151263" |
+            jq -e '.draft and .tag_name == "0.6.47" and .target_commitish == "main" and (.assets | length == 0)'
+          git init --quiet
+          git fetch --quiet --depth=1 --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git show "$GITHUB_SHA:Pixel-Racers-Android-0.6.47.apk" > "Pixel-Racers-Android-0.6.47.apk"
+          echo "965e7b0567b0093391db0f88d8a0c6c50a093186b872061f347e1675e4fa5e37  Pixel-Racers-Android-0.6.47.apk" | sha256sum --check
+          git show "$GITHUB_SHA:Pixel-Racers-0.6.47-Manual.pdf" > "Pixel-Racers-0.6.47-Manual.pdf"
+          echo "842371a2923ecd10a0c49e54cbab0b2ebd784c60fff2a48459b3fcb7c19e7104  Pixel-Racers-0.6.47-Manual.pdf" | sha256sum --check
+          git show "$GITHUB_SHA:World-Tour-Relay.py" > "World-Tour-Relay.py"
+          echo "18ab0cf1865780056416aa42c99360547c9c295bfacaad2dc07a8f0811dcd464  World-Tour-Relay.py" | sha256sum --check
+          gh release upload 0.6.47 Pixel-Racers-Android-0.6.47.apk Pixel-Racers-0.6.47-Manual.pdf World-Tour-Relay.py --repo "$GITHUB_REPOSITORY"
